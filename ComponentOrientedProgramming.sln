@@ -1,9 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.13.35931.197 d17.13
+VisualStudioVersion = 17.13.35931.197
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ComponentOrientedProgramming", "ComponentOrientedProgramming\ComponentOrientedProgramming.csproj", "{2039C105-8C63-4687-BBFF-367983031761}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestingOnPlace", "TestingOnPlace\TestingOnPlace.csproj", "{4859CFCC-02BA-4723-B37D-4B2862A1F60F}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +17,10 @@ Global
 		{2039C105-8C63-4687-BBFF-367983031761}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2039C105-8C63-4687-BBFF-367983031761}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2039C105-8C63-4687-BBFF-367983031761}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4859CFCC-02BA-4723-B37D-4B2862A1F60F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4859CFCC-02BA-4723-B37D-4B2862A1F60F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4859CFCC-02BA-4723-B37D-4B2862A1F60F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4859CFCC-02BA-4723-B37D-4B2862A1F60F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

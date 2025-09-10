@@ -3,8 +3,12 @@
   <PropertyGroup>
     <TargetFramework>net9.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
+	  <Version>1.0.3</Version>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+    <Title>AlexPackage</Title>
+    <BaseOutputPath>C:\Users\Александр\Desktop\Labs 3\NuGetPackages</BaseOutputPath>
   </PropertyGroup>
 
 </Project>
