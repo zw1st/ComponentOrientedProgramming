@@ -2,9 +2,9 @@ using System.Reflection;
 
 namespace TestingOnPlace;
 
-public partial class Form1 : Form
+public partial class Lab1Form : Form
 {
-    public Form1()
+    public Lab1Form()
     {
         InitializeComponent();
     }
@@ -42,10 +42,26 @@ public partial class Form1 : Form
 
     private void button6_Click(object sender, EventArgs e)
     {
-        string[] headers = ["Name", "Surname", "Age"];
+        string[] headers = ["cnjk,", "dddd", "wertyu"];
+        string[] names = ["Name", "Surname", "Age"];
         int[] widths = [150, 150, 150];
-        bool[] visibles = [true, false, true];
-        FieldInfo[] fieldInfos = typeof(Human).GetFields();
-        listOutput1.ConfigurateColumns(headers, widths, visibles, fieldInfos);
+        bool[] visibles = [true, true, true];
+        (string, string, int, bool)[] rows = new (string, string, int, bool)[headers.Length];
+        for (int i = 0; i < visibles.Length; i++)
+        {
+            rows[i] = (names[i], headers[i], widths[i], visibles[i]);
+        }
+        listOutput1.ConfigurateColumns([]);
+    }
+
+    private void button7_Click(object sender, EventArgs e)
+    {
+        listOutput1.ClearRows();
+    }
+
+    private void button8_Click(object sender, EventArgs e)
+    {
+        var obj = listOutput1.GetValue<Human>();
+        label2.Text = obj.Name + " " + obj.Surname + " " + obj.Age;
     }
 }

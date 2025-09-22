@@ -9,7 +9,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ComponentOrientedProgramming\ComponentOrientedProgramming.csproj" />
+    <PackageReference Include="ControlsLibraryNet90" Version="1.0.0" />
   </ItemGroup>
+
+  <!--<ItemGroup>
+    <ProjectReference Include="..\ComponentOrientedProgramming\ComponentOrientedProgramming.csproj" />
+  </ItemGroup>-->
 
 </Project>

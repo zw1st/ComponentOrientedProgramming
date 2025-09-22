@@ -19,19 +19,15 @@ public partial class ListOutput : UserControl
         InitializeComponent();
     }
 
-    public void ConfigurateColumns(string[] headers, int[] widths, bool[] visibles, FieldInfo[] fieldInfos)
+    public void ConfigurateColumns((string, string, int, bool)[] rows)
     {
         dataGridView1.Columns.Clear();
-        if (!(headers.Length == widths.Length && visibles.Length == fieldInfos.Length && widths.Length == fieldInfos.Length))
-        {
-            return;
-        }
 
-        for (int i = 0; i < headers.Length; i++)
+        for (int i = 0; i < rows.Length; i++)
         {
-            dataGridView1.Columns.Add(fieldInfos[i].Name, headers[i]);
-            dataGridView1.Columns[i].Width = widths[i];
-            dataGridView1.Columns[i].Visible = visibles[i];
+            dataGridView1.Columns.Add(rows[i].Item1, rows[i].Item2);
+            dataGridView1.Columns[i].Width = rows[i].Item3;
+            dataGridView1.Columns[i].Visible = rows[i].Item4;
         }
     }
 
@@ -58,6 +54,40 @@ public partial class ListOutput : UserControl
         }
     }
 
+    public T GetValue<T>()
+    {
+        if (dataGridView1.CurrentRow == null)
+            throw new InvalidOperationException("Нет выбранной строки");
+
+        int rowIndex = dataGridView1.CurrentRow.Index;
+
+        T result = Activator.CreateInstance<T>();
+
+        FieldInfo[] fields = typeof(T).GetFields();
+
+        foreach (DataGridViewColumn column in dataGridView1.Columns)
+        {
+
+            FieldInfo field = fields.FirstOrDefault(f => f.Name == column.Name);
+            if (field != null)
+            {
+
+                object cellValue = dataGridView1.Rows[rowIndex].Cells[column.Index].Value;
+
+                if (cellValue != null && cellValue != DBNull.Value)
+                {
+                    object convertedValue = Convert.ChangeType(cellValue, field.FieldType);
+                    field.SetValue(result, convertedValue);
+                }
+                else
+                {
+                    field.SetValue(result, null);
+                }
+            }
+        }
+
+        return result;
+    }
 
 
 

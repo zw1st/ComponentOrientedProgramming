@@ -14,9 +14,13 @@ public class Human
         Surname = surname;
         Age = age;
     }
+
+    public Human()
+    {
+    }
+
     public string Name;
     public string Surname;
-
     public int Age;
 
 }

@@ -1,6 +1,6 @@
 ﻿namespace TestingOnPlace
 {
-    partial class Form1
+    partial class Lab1Form
     {
         /// <summary>
         ///  Required designer variable.
@@ -38,6 +38,9 @@
             listOutput1 = new ComponentOrientedProgramming.VisualComponents.ListOutput();
             button5 = new Button();
             button6 = new Button();
+            button7 = new Button();
+            button8 = new Button();
+            label2 = new Label();
             SuspendLayout();
             // 
             // selectComponent1
@@ -132,11 +135,43 @@
             button6.UseVisualStyleBackColor = true;
             button6.Click += button6_Click;
             // 
-            // Form1
+            // button7
+            // 
+            button7.Location = new Point(424, 357);
+            button7.Name = "button7";
+            button7.Size = new Size(161, 29);
+            button7.TabIndex = 10;
+            button7.Text = "Очистить";
+            button7.UseVisualStyleBackColor = true;
+            button7.Click += button7_Click;
+            // 
+            // button8
+            // 
+            button8.Location = new Point(425, 393);
+            button8.Name = "button8";
+            button8.Size = new Size(160, 29);
+            button8.TabIndex = 11;
+            button8.Text = "Получить значение";
+            button8.UseVisualStyleBackColor = true;
+            button8.Click += button8_Click;
+            // 
+            // label2
+            // 
+            label2.AutoSize = true;
+            label2.Location = new Point(600, 397);
+            label2.Name = "label2";
+            label2.Size = new Size(50, 20);
+            label2.TabIndex = 12;
+            label2.Text = "label2";
+            // 
+            // Lab1Form
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1203, 521);
+            Controls.Add(label2);
+            Controls.Add(button8);
+            Controls.Add(button7);
             Controls.Add(button6);
             Controls.Add(button5);
             Controls.Add(listOutput1);
@@ -147,7 +182,7 @@
             Controls.Add(button2);
             Controls.Add(button1);
             Controls.Add(selectComponent1);
-            Name = "Form1";
+            Name = "Lab1Form";
             Text = "Form1";
             ResumeLayout(false);
             PerformLayout();
@@ -165,5 +200,8 @@
         private ComponentOrientedProgramming.VisualComponents.ListOutput listOutput1;
         private Button button5;
         private Button button6;
+        private Button button7;
+        private Button button8;
+        private Label label2;
     }
 }
