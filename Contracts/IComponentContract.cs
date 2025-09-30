@@ -8,4 +8,5 @@ namespace Contracts;
 
 internal interface IComponentContract
 {
+    
 }
