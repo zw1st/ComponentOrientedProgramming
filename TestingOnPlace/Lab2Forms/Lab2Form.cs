@@ -1,6 +1,7 @@
-﻿using System;
+﻿using ComponentOrientedProgramming;
+using Microsoft.Extensions.Configuration;
+using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
 using System.Drawing;
@@ -10,121 +11,204 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using TestingOnPlace.Entities;
+using TestingOnPlace.Infrastructure;
 
 namespace TestingOnPlace;
 
 public partial class Lab2Form : Form
 {
-    private string _status;
+	private readonly UserData _userData;
+	private readonly IConfiguration _config;
+	private readonly LicenseManager _licenseManager;
+	private readonly Dictionary<string, IComponentContract> _loadedComponents = new Dictionary<string, IComponentContract>();
+	private TabControl _tabControl;
 
-    public Lab2Form(UserData data)
-    {
-        InitializeComponent();
-        _status = (data.login == "admin" || data.login == "user") ? data.login : "unknown";
-//        try
-//        {
-//            var extensions = LoadExtensions();
-//            foreach (var extension in //выборка контролов для пункта меню«Справочники»)
-//        {
-//                var menu = new ToolStripMenuItem
-//                {
-//                    Text = //заголовок
-//                подпункта меню
-//                };
-//                menu.Click += (sender, e) =>
-//                {
-//                    OpenControl(//передаем что потребуется);
+	public Lab2Form(UserData userData)
+	{
+		_userData = userData;
+		_config = LoadConfiguration();
+		_licenseManager = new LicenseManager();
 
-//};
-//                DirectoriesToolStripMenuItem.DropDownItems.Add(menu);
-//            }
-//            foreach (var extension in //выборка контролов для пункта меню
-//        «Отчеты»)
-//        {
-//                _controls.Add(extension.Id, extension.Control);
-//                var menu = new ToolStripMenuItem
-//                {
-//                    Text = //заголовок
-//                подпункта меню
-//                };
-//                menu.Click += (sender, e) =>
-//                {
-//                    OpenControl(//передаем что потребуется);
+		InitializeComponent();
+		SetupCustomComponents();
+		SetupForm();
+		LoadAvailableComponents();
+	}
 
-//};
-//                ReportsToolStripMenuItem.DropDownItems.Add(menu);
-//            }
-//        }
-//        catch (Exception ex)
-//        {
-//            MessageBox.Show(ex.Message, "Ошибка при загрузке компонент",
-//            MessageBoxButtons.OK, MessageBoxIcon.Error);
-//        }
-    }
+	private void SetupCustomComponents()
+	{
+		var menuStrip = new MenuStrip();
+		var directoriesMenu = new ToolStripMenuItem("Справочники");
+		var reportsMenu = new ToolStripMenuItem("Отчеты");
+		var exitMenu = new ToolStripMenuItem("Выход");
 
-//    private void OpenControl(//передаем что потребуется)
-//{
-//        //проверка, что такой контрол еще не был добавлен в TabControl
-//        //получение UserControl
-//        var tabPage = new TabPage
-//        {
-//            Location = new Point(4, 24),
-//            Name = $"tabPage{title}",
-//            Padding = new Padding(3),
-//            Size = new Size(792, 398),
-//            TabIndex = 0,
-//            Text = title,
-//            UseVisualStyleBackColor = true
-//        };
-//        tabPage.Controls.Add(UserControl);
-//        tabControls.TabPages.Add(tabPage);
-//    }
-//    /// <summary>
-//    /// Загрузка реализаций контрактов
-//    /// </summary>
-//    private static List<IComponentContract> LoadExtensions()
-//    {
-//        var contracts = new List<IComponentContract>();
-//        string pluginsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Plugins");
+		exitMenu.Click += (s, e) => this.Close();
 
-//        if (!Directory.Exists(pluginsPath))
-//            Directory.CreateDirectory(pluginsPath);
+		menuStrip.Items.AddRange(new ToolStripItem[] { directoriesMenu, reportsMenu, exitMenu });
+		this.MainMenuStrip = menuStrip;
 
-//        // Загружаем все DLL из папки Plugins
-//        foreach (string dllFile in Directory.GetFiles(pluginsPath, "*.dll"))
-//        {
-//            try
-//            {
-//                Assembly assembly = Assembly.LoadFrom(dllFile);
+		// Создаем TabControl для компонентов
+		_tabControl = new TabControl
+		{
+			Dock = DockStyle.Fill,
+			Location = new Point(0, menuStrip.Height),
+			Size = new Size(1000, 700 - menuStrip.Height)
+		};
+		_tabControl.MouseDoubleClick += TabControl_MouseDoubleClick;
 
-//                foreach (Type type in assembly.GetTypes())
-//                {
-//                    if (typeof(IComponentContract).IsAssignableFrom(type) &&
-//                        !type.IsInterface && !type.IsAbstract)
-//                    {
-//                        IComponentContract contract = (IComponentContract)Activator.CreateInstance(type);
-//                        contracts.Add(contract);
-//                    }
-//                }
-//            }
-//            catch (Exception ex)
-//            {
-//                // Логируем ошибку, но продолжаем загрузку
-//                Debug.WriteLine($"Ошибка загрузки {dllFile}: {ex.Message}");
-//            }
-//        }
+		this.Controls.AddRange(new Control[] { menuStrip, _tabControl });
+	}
 
-//        return contracts;
-//    }
-//    /// <summary>
-//    /// Закрытие вкладки
-//    /// </summary>
-//    private void TabControls_DoubleClick(object sender, EventArgs e)
-//    {
-//        if (tabControl1.SelectedTab is null)
-//        {
-//            return;
-//        }
-//        tabControl1.TabPages.Remove(tabControl1.SelectedTab);
-//    }
+	private void SetupForm()
+	{
+		string licensePath = "license.txt";
+		if (!_licenseManager.LoadLicense(licensePath))
+		{
+			MessageBox.Show("Ошибка загрузки лицензии", "Ошибка",
+				MessageBoxButtons.OK, MessageBoxIcon.Error);
+			this.Close();
+			return;
+		}
+	}
+
+	private void LoadAvailableComponents()
+	{
+		try
+		{
+			// Получаем разрешенные компоненты для текущего пользователя
+			var allowedComponents = _licenseManager.GetAllowedComponents(_userData.login);
+
+			// Загружаем компоненты через рефлексию
+			var pluginsDirectory = _config["ComponentSettings:PluginsDirectory"];
+			var allComponents = LoadComponentsFromDirectory(pluginsDirectory);
+
+			// Фильтруем по разрешенным и добавляем в меню
+			foreach (var component in allComponents)
+			{
+				if (allowedComponents.Contains(component.Id))
+				{
+					_loadedComponents.Add(component.Id, component);
+					AddComponentToMenu(component);
+				}
+			}
+		}
+		catch (Exception ex)
+		{
+			MessageBox.Show($"Ошибка загрузки компонентов: {ex.Message}", "Ошибка",
+				MessageBoxButtons.OK, MessageBoxIcon.Error);
+		}
+	}
+
+	private List<IComponentContract> LoadComponentsFromDirectory(string directoryPath)
+	{
+		var components = new List<IComponentContract>();
+
+		if (!Directory.Exists(directoryPath))
+		{
+			MessageBox.Show($"Папка с компонентами не найдена: {directoryPath}", "Ошибка",
+				MessageBoxButtons.OK, MessageBoxIcon.Warning);
+			return components;
+		}
+
+		foreach (string dllPath in Directory.GetFiles(directoryPath, "*.dll"))
+		{
+			try
+			{
+				Assembly assembly = Assembly.LoadFrom(dllPath);
+
+				foreach (Type type in assembly.GetTypes())
+				{
+					if (typeof(IComponentContract).IsAssignableFrom(type) &&
+						!type.IsInterface && !type.IsAbstract)
+					{
+						IComponentContract component = (IComponentContract)Activator.CreateInstance(type);
+						components.Add(component);
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				Debug.WriteLine($"Ошибка загрузки {dllPath}: {ex.Message}");
+			}
+		}
+
+		return components;
+	}
+
+	private void AddComponentToMenu(IComponentContract component)
+	{
+		var menuItem = new ToolStripMenuItem
+		{
+			Text = component.Name,
+			Tag = component.Id
+		};
+
+		menuItem.Click += (sender, e) => OpenComponent(component);
+
+		// Распределяем по категориям меню
+		var mainMenu = this.MainMenuStrip;
+		ToolStripMenuItem targetMenu = component.ComponentType switch
+		{
+			"Справочники" => (ToolStripMenuItem)mainMenu.Items[0], // Справочники
+			"Отчеты" => (ToolStripMenuItem)mainMenu.Items[1],      // Отчеты
+			_ => (ToolStripMenuItem)mainMenu.Items[0]              // По умолчанию в Справочники
+		};
+
+		targetMenu.DropDownItems.Add(menuItem);
+	}
+
+	private void OpenComponent(IComponentContract component)
+	{
+		// Проверяем, не открыт ли уже компонент
+		string tabName = $"tab_{component.Id}";
+		foreach (TabPage tab in _tabControl.TabPages)
+		{
+			if (tab.Name == tabName)
+			{
+				_tabControl.SelectedTab = tab;
+				return;
+			}
+		}
+
+		// Создаем новую вкладку
+		try
+		{
+			var userControl = component.GetUserControl();
+			userControl.Dock = DockStyle.Fill;
+
+			var tabPage = new TabPage
+			{
+				Name = tabName,
+				Text = component.Name,
+				Tag = component.Id
+			};
+
+			tabPage.Controls.Add(userControl);
+			_tabControl.TabPages.Add(tabPage);
+			_tabControl.SelectedTab = tabPage;
+		}
+		catch (Exception ex)
+		{
+			MessageBox.Show($"Ошибка создания компонента: {ex.Message}", "Ошибка",
+				MessageBoxButtons.OK, MessageBoxIcon.Error);
+		}
+	}
+
+	private void TabControl_MouseDoubleClick(object sender, MouseEventArgs e)
+	{
+		// Закрытие вкладки по двойному клику
+		if (_tabControl.SelectedTab != null)
+		{
+			_tabControl.TabPages.Remove(_tabControl.SelectedTab);
+		}
+	}
+
+	private IConfiguration LoadConfiguration()
+	{
+		// Загрузка appsettings.json
+		var builder = new ConfigurationBuilder()
+			.AddJsonFile("C:\\Users\\user\\source\\repos\\ComponentOrientedProgramming\\TestingOnPlace\\appsettings.json", optional: false);
+
+		return builder.Build();
+	}
 }

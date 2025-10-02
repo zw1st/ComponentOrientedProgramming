@@ -1,5 +1,0 @@
-{
-  "minimal": [ "select_component" ],
-  "basic": [ "select_component", "datagrid_component" ],
-  "advanced": [ "select_component", "datagrid_component", "report_component" ]
-}

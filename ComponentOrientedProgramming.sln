@@ -7,8 +7,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ComponentOrientedProgrammin
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestingOnPlace", "TestingOnPlace\TestingOnPlace.csproj", "{4859CFCC-02BA-4723-B37D-4B2862A1F60F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Contracts", "Contracts\Contracts.csproj", "{3B1D5D76-2FB7-47E5-A17B-68241AA722D0}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -23,10 +21,6 @@ Global
 		{4859CFCC-02BA-4723-B37D-4B2862A1F60F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4859CFCC-02BA-4723-B37D-4B2862A1F60F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4859CFCC-02BA-4723-B37D-4B2862A1F60F}.Release|Any CPU.Build.0 = Release|Any CPU
-		{3B1D5D76-2FB7-47E5-A17B-68241AA722D0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{3B1D5D76-2FB7-47E5-A17B-68241AA722D0}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{3B1D5D76-2FB7-47E5-A17B-68241AA722D0}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{3B1D5D76-2FB7-47E5-A17B-68241AA722D0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

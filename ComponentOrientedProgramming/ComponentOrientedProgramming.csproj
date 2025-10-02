@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <Title>AlexPackage</Title>
-    <BaseOutputPath>C:\Users\Александр\Desktop\Labs 3\NuGetPackages</BaseOutputPath>
+    <BaseOutputPath>C:\Users\user\Desktop\nuget</BaseOutputPath>
   </PropertyGroup>
 
 </Project>

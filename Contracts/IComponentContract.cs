@@ -8,5 +8,8 @@ namespace Contracts;
 
 internal interface IComponentContract
 {
-    
+    string Id { get; }
+    string Name { get; }
+    string ComponentType { get;}
+    UserControl GetUserControl();
 }
